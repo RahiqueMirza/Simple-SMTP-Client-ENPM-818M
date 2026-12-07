@@ -23,6 +23,7 @@ typedef struct {
     char *user_app_pass;
 } AppWidgets;
 
+// Read and send handlers for non-TLS commands and responses
 void send_command(int sockfd, const char *command) {
     printf("Sending command: %s", command);
     write(sockfd, command, strlen(command));
@@ -45,6 +46,7 @@ int read_response(int sockfd) {
 
 }
 
+// Read and send handlers for TLS commands and responses
 void send_command_tls(SSL *ssl, const char *command) {
     printf("Sending command: %s", command);
     int n = SSL_write(ssl, command, strlen(command));
@@ -74,6 +76,7 @@ int read_response_tls(SSL *ssl) {
     return response_code;
 }
 
+// Send EHLO command to server and read response
 int ehlo_handler(int sockfd, SSL *ssl, int useSSL){
     char hostname[BUFFER_SIZE];
     char ehlo_cmd[BUFFER_SIZE + 7];
@@ -101,6 +104,7 @@ int ehlo_handler(int sockfd, SSL *ssl, int useSSL){
     return 1;
 }
 
+// send STARTTLS command to server and initiate TLS handshake
 SSL *starttls_handler(int sockfd) {
 
     // Create TLS context
@@ -173,6 +177,7 @@ SSL *starttls_handler(int sockfd) {
     return ssl;
 }
 
+// Authorization handler for SMTP AUTH PLAIN using Base64 encoding of email address and app password
 int auth_handler(SSL *ssl, char *username, char *user_app_pass){
     char auth_string[BUFFER_SIZE];
     char encoded[BUFFER_SIZE];
@@ -203,6 +208,7 @@ int auth_handler(SSL *ssl, char *username, char *user_app_pass){
     return 1;
 }
 
+//Send MAIL FROM command to server 
 int mail_from_handler(SSL *ssl, char *mailFrom){
     char mail_from_cmd[BUFFER_SIZE];
 
@@ -214,6 +220,7 @@ int mail_from_handler(SSL *ssl, char *mailFrom){
     return 1;
 }
 
+//send RCPT TO command to server
 int rcpt_to_handler(SSL *ssl, char *rcptTo){
     char rcpt_to_cmd[BUFFER_SIZE];
 
@@ -225,6 +232,7 @@ int rcpt_to_handler(SSL *ssl, char *rcptTo){
     return 1;
 }
 
+//Format Email body and send to server.
 int data_handler(SSL *ssl, char *username, char *recipient, char *subject, char *body) {
 
     char email_data[10000];
@@ -401,7 +409,7 @@ cleanup:
     return 1;
 }
 
-
+// Callback function for the "Send Email" button. Collects input from the GUI and calls send_email.
 void send_button_handler(GtkWidget *send_button, gpointer data){
      AppWidgets *widgets = data;
 
@@ -444,6 +452,7 @@ void send_button_handler(GtkWidget *send_button, gpointer data){
     g_free(body);
 }
 
+// GTK application activation function, sets up the GUI and connects signals
 void activate(GtkApplication *app, gpointer user_data) {
     AppWidgets *widgets = user_data;
 
